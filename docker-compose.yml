@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: ng12-risk-assessor
+    ports:
+      - "8000:8000"
+    environment:
+      - GOOGLE_CLOUD_PROJECT=${GOOGLE_CLOUD_PROJECT}
+      - GOOGLE_CLOUD_LOCATION=${GOOGLE_CLOUD_LOCATION:-us-central1}
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/service-account.json
+      - CHROMA_PERSIST_DIRECTORY=/app/data/chroma
+      - COLLECTION_NAME=ng12_guidelines
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - DEBUG=false
+      - EMBEDDING_MODEL=textembedding-gecko@003
+      - LLM_MODEL=gemini-1.5-pro
+    volumes:
+      - ./data:/app/data
+      - ./credentials:/app/credentials:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
